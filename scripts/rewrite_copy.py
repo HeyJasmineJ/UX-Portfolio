@@ -50,6 +50,22 @@ def replace_split(html: str, old: str, new: str) -> str:
     return REGION.sub(repl, html)
 
 
+
+def ensure_space_before(html: str, text: str) -> str:
+    """Framer headlines with two colors are separate split-letter runs placed
+    back to back, so the words collide. Put one space before the run for `text`."""
+    for match in REGION.finditer(html):
+        if decode_region(match.group(0)) != text:
+            continue
+        start = match.start()
+        prefix = html[:start]
+        if prefix.endswith(" "):
+            return html
+        # Inside a color span, the space goes right after its opening tag.
+        return prefix + " " + html[start:]
+    return html
+
+
 def replace_all(html: str, pairs: list[tuple[str, str]]) -> str:
     for old, new in pairs:
         if old not in html:
@@ -369,6 +385,9 @@ SPLIT_BY_FILE = {
             ". I think good design should be available to more people than it is.",
         ),
         ("Stay Updated", "Notes"),
+        ("These are the projects", "Nine years of product work."),
+        ("I can talk about in some detail.", "Healthcare, logistics, enterprise, and consumer apps,"),
+        ("Healthcare, enterprise, and a product I built myself.", "designed with the teams that built them."),
     ],
     "404.html": [
         ("Stay Updated", "Notes"),
@@ -824,6 +843,8 @@ def rewrite_file(path: Path) -> None:
         html = set_image_alt(html, filename, alt)
 
     if rel == "project/index.html":
+        html = ensure_space_before(html, "Healthcare, logistics, enterprise, and consumer apps,")
+        html = ensure_space_before(html, "designed with the teams that built them.")
         html = add_missing_listing_cards(html)
 
     if html != original:

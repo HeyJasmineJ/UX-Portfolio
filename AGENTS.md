@@ -24,7 +24,7 @@ Pages: `/`, `/about`, `/project`, and case studies under `/project/{claritea,nev
 - Do not change layout, type, color, or component structure.
 - Copy lives in the exported HTML. Framer splits headlines into letter spans, so plain find-and-replace often misses them. Use `scripts/rewrite_copy.py`, then run `python3 scripts/rewrite_copy.py`.
 - `overrides.css` and `overrides.js` only fix behavior (menu, contact mailto, lightbox, stuck animations). They are not a restyle.
-- Keep the current year count until Jasmine says otherwise. About currently says **8 Years in Design**. Open PR #1 wants 9 Years in UX; do not merge or apply that unless she asks.
+- Keep the current year count until Jasmine says otherwise. About says **9 Years in UX** (since 2017); the home intro and Projects bio say nine years to match.
 - Title on the site: **Senior UX Engineer**.
 - Contact on the site: `jasminejwilson1@gmail.com`. Résumé is the Google Drive link already in the header. LinkedIn is `https://www.linkedin.com/in/jasminejwilson/`.
 - Verify UI at desktop, tablet (~1024), and phone (~390). Check the Menu on tablet and phone: it stays closed until Menu is tapped.

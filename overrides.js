@@ -62,19 +62,6 @@
     document.querySelectorAll('a[href^="mailto:"]').forEach((link) => {
       link.href = link.href.replace(/^mailto:\s+/, "mailto:");
     });
-
-    document.querySelectorAll("form[method='POST']").forEach((form) => {
-      if (form.classList.contains("framer-xe58m4")) return;
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const email = fieldValue(form, ["email", "Email"]);
-        const subject = "Portfolio notes";
-        const body = email
-          ? `Please add ${email} to occasional notes.`
-          : "Please add me to occasional notes.";
-        window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      });
-    });
   }
 
   function isProjectCaseStudy() {

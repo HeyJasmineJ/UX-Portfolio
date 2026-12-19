@@ -66,6 +66,34 @@ def ensure_space_before(html: str, text: str) -> str:
     return html
 
 
+
+def empty_newsletter(html: str) -> str:
+    """The Framer footer shipped a newsletter signup ("Notes" + Subscribe).
+    There is no newsletter, so empty each Subscribe Wrap box. The box stays,
+    so the footer's Site links keep their place."""
+    marker = 'data-framer-name="Subscribe Wrap"'
+    pos = 0
+    while True:
+        i = html.find(marker, pos)
+        if i < 0:
+            return html
+        open_start = html.rfind("<div", 0, i)
+        inner_start = html.find(">", i) + 1
+        depth, j = 1, inner_start
+        while depth:
+            next_open = html.find("<div", j)
+            next_close = html.find("</div>", j)
+            if next_open != -1 and next_open < next_close:
+                depth += 1
+                j = next_open + 4
+            else:
+                depth -= 1
+                j = next_close + 6
+        inner_end = j - 6
+        html = html[:inner_start] + html[inner_end:]
+        pos = inner_start + 6
+
+
 def replace_all(html: str, pairs: list[tuple[str, str]]) -> str:
     for old, new in pairs:
         if old not in html:
@@ -151,6 +179,15 @@ GLOBAL_PAIRS = [
         "Research in the room. Design that ships. Photos from the road.",
     ),
     (">Services<", ">Skills<"),
+    (
+        "Design that lasts. \nBrands that resonate. \nExperiences that inspire.",
+        "Research in the room. \nDesign that ships. \nPhotos from the road.",
+    ),
+    (">Full-Stack Design<", ">Design + Front-end<"),
+    (
+        "I can prototype in code, implement my own designs, and sit with engineering without a translation layer.",
+        "I write production front-end for my own designs and sit with engineering without a translation layer.",
+    ),
     ("Yellow Bottle on Yellow Background", "Arrive Logistics load board"),
     ("Stylish Modern Wristwatch", "Qualtrics survey product"),
     ("Person with VR Headset", "Punchh restaurant app"),
@@ -340,6 +377,7 @@ SPLIT_BY_FILE = {
         ("Stay Updated", "Notes"),
     ],
     "about/index.html": [
+        ("100%", "3"),
         (
             "I am based in Austin, Texas and when I'm not deisgning I enjoy traveling and photography.",
             "I'm in Austin. When I'm not designing, I'm usually traveling or taking pictures.",
@@ -407,6 +445,14 @@ for slug in (
     SPLIT_BY_FILE[f"project/{slug}/index.html"] = [("Stay Updated", "Notes")]
 
 CASE_PAIRS = {
+    "about/index.html": [
+        (">(006)</p>", ">(005)</p>"),
+        (">Design &amp; Code</h5>", ">Design Systems</h5>"),
+        (
+            "I design the experience and I can build the front-end.",
+            "Built from scratch at Nevro, Vodii, and Punchh.",
+        ),
+    ],
     "project/claritea/index.html": [
         ("UX/UI Design", "Design and front-end"),
         (
@@ -838,6 +884,12 @@ def rewrite_file(path: Path) -> None:
             ">.</span></span></span> <span style=\"white-space:nowrap\"><span style=\"display:inline-block;opacity:0.001;transform:translateX(0px) translateY(50px) scale(1) rotate(0deg) skewX(0deg) skewY(0deg)\">I</span>",
             1,
         )
+
+    html = empty_newsletter(html)
+
+    # Home skipped (004). Shift the last two labels down once.
+    if rel == "index.html" and ">(006)</p>" in html:
+        html = html.replace(">(005)</p>", ">(004)</p>").replace(">(006)</p>", ">(005)</p>")
 
     for filename, alt in IMAGE_ALTS.items():
         html = set_image_alt(html, filename, alt)

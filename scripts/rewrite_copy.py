@@ -54,6 +54,13 @@ def replace_all(html: str, pairs: list[tuple[str, str]]) -> str:
     for old, new in pairs:
         if old not in html:
             continue
+        # Skip when the replacement already landed and the old string is only
+        # present as a prefix of that new copy. Otherwise a second run doubles it.
+        if new and old in new and new in html:
+            html = html.replace(new, "\0")
+            html = html.replace(old, new)
+            html = html.replace("\0", new)
+            continue
         html = html.replace(old, new)
     return html
 
@@ -75,6 +82,40 @@ GLOBAL_PAIRS = [
     (
         "Jasmine Wilson a Senior UX Design Engineer based in Austin, TX",
         "Jasmine Wilson is a senior UX design engineer in Austin, TX.",
+    ),
+    (
+        "Jasmine Wilson is a senior UX design engineer in Austin, TX.",
+        "Jasmine Wilson is a senior UX engineer in Austin, TX.",
+    ),
+    ("Jasmine Wilson - UX Portfolio", "Jasmine Wilson — Senior UX Engineer"),
+    ("Senior UX/UI Design Engineer", "Senior UX Engineer"),
+    (
+        "I prototype in React and I can hand over something engineers don’t have to rebuild.",
+        "I write production front-end in React — shipped code, not throwaway prototypes.",
+    ),
+    (
+        "Yes. React, HTML, CSS, JavaScript. I can go from a wireframe to something that runs.",
+        "Yes. Production front-end in React, HTML, CSS, and JavaScript. I can go from a wireframe to something that ships.",
+    ),
+    (
+        "Research, wires, prototypes, and UI — usually in that order. Web and mobile.",
+        "Research, wires, prototypes, and UI — usually in that order. Web and mobile, with accessibility in the same pass.",
+    ),
+    (
+        "The patient app got a real connection to the implant so people could log pain in the moment and their physician could see it without a separate upload.",
+        "The patient app got a real connection to the implant so people could log pain in the moment and their physician could see it without a separate upload. That work had to hold up for people in chronic pain: readable type, contrast, and targets you could hit on a bad day.",
+    ),
+    (
+        "and wrote front-end.",
+        "and wrote the production front-end.",
+    ),
+    (
+        "Because I was writing the front-end,",
+        "Because I was writing the production front-end,",
+    ),
+    (
+        "implemented the front-end.",
+        "implemented the production front-end.",
     ),
     ("The Challenge &amp; Process", "The problem"),
     ("The Solution &amp; Impact", "What I made"),
@@ -264,6 +305,22 @@ SPLIT_BY_FILE = {
             "with engineering teams. Whether I'm creating design systems from scratch, conducting user research in clinical settings, or prototyping in code, I focus on one thing: solving real problems for real people.",
             "Whether that's a design system from scratch, research in a clinic, or a prototype in React, I want the thing to work in someone's actual day.",
         ),
+        (
+            "UX designer and developer in Austin.",
+            "UX engineer in Austin.",
+        ),
+        (
+            "I'm a UX designer and front-end developer in Austin. Eight years of healthcare, enterprise software, logistics, and consumer apps — usually as the only designer, and often writing the front-end too.",
+            "I'm a UX engineer and front-end developer in Austin. Eight years of healthcare, enterprise software, logistics, and consumer apps — usually as the only designer, and often writing the production front-end too.",
+        ),
+        (
+            "I don't just make pictures of interfaces. I know how they get built, so the work stays realistic. Whether that's a design system, research in a clinic, or a prototype in React, I want the thing to work in someone's actual day.",
+            "I don't just make pictures of interfaces. I know how they get built, so the work stays realistic. Whether that's a design system, research in a clinic, or production front-end, I want the thing to work in someone's actual day.",
+        ),
+        (
+            "I'm a UX engineer and front-end developer in Austin. Eight years of healthcare, enterprise software, logistics, and consumer apps — usually as the only designer, and often writing the production front-end too.",
+            "I'm a UX engineer and front-end developer in Austin. Nine years of UX — healthcare, enterprise software, logistics, and consumer apps — usually as the only designer, and often writing the production front-end too.",
+        ),
         ("Stay Updated", "Notes"),
     ],
     "about/index.html": [
@@ -300,6 +357,14 @@ SPLIT_BY_FILE = {
             "I've spent the last nine years as the lead — and often only — designer at places like Nevro, Qualtrics, and Punchh. Understand the actual problem, then make the simplest thing that works.",
         ),
         (
+            "I've spent the last eight years as the lead — and often only — designer at places like Nevro, Qualtrics, and Punchh. Understand the actual problem, then make the simplest thing that works.",
+            "I've spent the last nine years as the lead — and often only — designer at places like Nevro, Qualtrics, and Punchh. Understand the actual problem, then make the simplest thing that works.",
+        ),
+        (
+            "I'm a UX designer and front-end developer in Austin. I work on healthcare tools, enterprise software, and apps people use every day.",
+            "I'm a UX engineer and front-end developer in Austin. I work on healthcare tools, enterprise software, and apps people use every day.",
+        ),
+        (
             ". I believe good design should be accessible to everyone.",
             ". I think good design should be available to more people than it is.",
         ),
@@ -324,6 +389,7 @@ for slug in (
 
 CASE_PAIRS = {
     "project/claritea/index.html": [
+        ("UX/UI Design", "Design and front-end"),
         (
             "Claritea is a reading wellness app that treats reading as nervous-system care—not a catalog or streak contest. I designed and built it as a personal, production-ready product that connects reading sessions to biometric signals (heart rate, HRV via Apple HealthKit / Health Connect) and turns that into a Focus Score: a clear, humane signal of how reading lands in the body. The experience is ADHD-first—check-ins, pacing, and focus tools that support attention without shame—alongside a Mac companion and waitlist-facing marketing.",
             "Claritea treats reading as nervous-system care, not a catalog or a streak contest. I designed and built it: sessions tied to heart rate and HRV (HealthKit / Health Connect), turned into a Focus Score — how the reading landed in the body, not how many books you owed the year. ADHD-first check-ins and pacing, a Mac companion, and a waitlist. Personal project. It runs.",
@@ -346,6 +412,7 @@ CASE_PAIRS = {
         ),
     ],
     "project/nevro/index.html": [
+        ("UX/UI Design", "Design and front-end"),
         (
             "As Nevro's first and only in-house designer, I led the creation of the HCP Portal—a web-based dashboard that revolutionized how physicians monitor patients with implanted pain relief devices. The challenge was clear: Nevro lacked a crucial feature that competitors offered, forcing physicians to rely on manual company updates. Through extensive user research, including face-to-face sessions with physicians and clinical observations, I designed and built an integrated ecosystem connecting the HCP Portal, mobile patient app, and complete design system. This project required not only UX design but also front-end development and comprehensive healthcare regulatory documentation.",
             "I was Nevro’s first in-house designer. Physicians had no way to monitor implant patients unless the company sent them an update — competitors already had this. I did the research in clinic, then designed the HCP Portal, the patient app connection, and the design system. Front-end and the regulatory docs were part of the job.",
@@ -534,6 +601,7 @@ CASE_PAIRS = {
         ),
     ],
     "project/vodii-flueid/index.html": [
+        ("UX/UI Design", "Design, front-end and PM"),
         (
             "At Vodii, I wore multiple hats as the sole designer—UX designer, visual designer, front-end developer, and project manager. The TxM software for real estate document management was built on an aging framework that limited both functionality and user productivity. Home buyers and stakeholders struggled with inefficient document signing and sharing processes. Despite operating in a niche market with limited competition, the outdated technology threatened our ability to grow. I led the complete redesign, leveraging my full-stack background to not only design but also implement the front-end code. The result was a modern, modular platform that transformed TxM from a legacy system into scalable infrastructure ready for Vodii's next growth phase.",
             "At Vodii I was the designer, the front-end, and the project manager. TxM handled real estate documents on a stack that couldn’t take new work. I redesigned it and built the front-end. After Flueid acquired the company, the new system was what they kept building on.",
@@ -744,6 +812,13 @@ def rewrite_file(path: Path) -> None:
 
     for old, new in SPLIT_BY_FILE.get(rel, []):
         html = replace_split(html, old, new)
+
+    if rel == "index.html":
+        html = html.replace(
+            ">.</span></span></span><span style=\"white-space:nowrap\"><span style=\"display:inline-block;opacity:0.001;transform:translateX(0px) translateY(50px) scale(1) rotate(0deg) skewX(0deg) skewY(0deg)\">I</span>",
+            ">.</span></span></span> <span style=\"white-space:nowrap\"><span style=\"display:inline-block;opacity:0.001;transform:translateX(0px) translateY(50px) scale(1) rotate(0deg) skewX(0deg) skewY(0deg)\">I</span>",
+            1,
+        )
 
     for filename, alt in IMAGE_ALTS.items():
         html = set_image_alt(html, filename, alt)

@@ -1,6 +1,12 @@
 # Jasmine Wilson portfolio
 
-Static self-hosted copy of jasminewilson.com. Framer HTML plus `overrides.css` / `overrides.js`.
+Static site for [jasminewilson.com](https://jasminewilson.com). Visual design is the Framer export. Do not restyle it.
+
+Repo: https://github.com/HeyJasmineJ/UX-Portfolio  
+Live: https://jasminewilson.com  
+Host: Vercel project `jasmine-wilson-portfolio`. Push to `main` deploys.
+
+This is the portfolio only. Moody Studios is a different repo.
 
 ## Run
 
@@ -14,10 +20,22 @@ Pages: `/`, `/about`, `/project`, and case studies under `/project/{claritea,nev
 
 ## Copy and layout
 
-- Do not invent metrics or restyle the chrome.
-- Visible copy often lives in huge minified HTML lines or letter-split spans. Prefer a Python string/split-text replace over grep.
-- Framer hydration stays off. Mobile/tablet Menu is handled in `overrides.js`. Skip `[data-framer-name="Nav Content"]` in any reveal/unhide helper.
-- Skip Overlay nodes so project-card overlays stay hidden.
+- Do not invent metrics, quotes, or case-study outcomes.
+- Do not change layout, type, color, or component structure.
+- Copy lives in the exported HTML. Framer splits headlines into letter spans, so plain find-and-replace often misses them. Use `scripts/rewrite_copy.py`, then run `python3 scripts/rewrite_copy.py`.
+- `overrides.css` and `overrides.js` only fix behavior (menu, contact mailto, lightbox, stuck animations). They are not a restyle.
+- Keep the current year count until Jasmine says otherwise. About says **9 Years in UX** (since 2017); the home intro and Projects bio say nine years to match.
+- Title on the site: **Senior UX Engineer**.
+- Contact on the site: `jasminejwilson1@gmail.com`. Résumé is the Google Drive link already in the header. LinkedIn is `https://www.linkedin.com/in/jasminejwilson/`.
+- Verify UI at desktop, tablet (~1024), and phone (~390). Check the Menu on tablet and phone: it stays closed until Menu is tapped.
+
+## Recruiter copy already on the pages
+
+- Hero: “UX engineer in Austin. I design the interface, and I can write the code.”
+- Vodii role: Design, front-end and PM
+- Claritea and Nevro roles: Design and front-end
+- Skills: production front-end, not “prototyping in React”
+- Accessibility is named on Nevro’s patient app and in Skills. No WCAG scores.
 
 ## Cursor Cloud specific instructions
 

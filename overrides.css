@@ -146,3 +146,10 @@ nav[data-framer-name="Phone / Open"] [data-framer-name="Nav Content"] {
     display: none;
   }
 }
+
+/* Hidden for now: Claritea card on Home and Projects.
+   The case study page still exists at /project/claritea.
+   Delete this rule to show it again. */
+a[href="./project/claritea"] {
+  display: none !important;
+}

@@ -27,6 +27,7 @@ Pages: `/`, `/about`, `/project`, and case studies under `/project/{claritea,nev
 - Keep the current year count until Jasmine says otherwise. About says **9 Years in UX** (since 2017); the home intro and Projects bio say nine years to match.
 - Title on the site: **Senior UX Engineer**.
 - Contact on the site: `jasminejwilson1@gmail.com`. Résumé is the Google Drive link already in the header. LinkedIn is `https://www.linkedin.com/in/jasminejwilson/`.
+- Claritea is hidden for now: one rule at the end of `overrides.css` hides its card on Home and Projects. Delete that rule to bring it back. The page itself is still at `/project/claritea`.
 - Verify UI at desktop, tablet (~1024), and phone (~390). Check the Menu on tablet and phone: it stays closed until Menu is tapped.
 
 ## Recruiter copy already on the pages
